@@ -1,66 +1,42 @@
 import React, { useState, useEffect } from 'react';
 
-// --- [ หน้าสำหรับลูกค้า BB ] ---
-const CustomerView = ({ mockData }) => {
-  const [phone, setPhone] = useState('');
-  const [shipment, setShipment] = useState(null);
+// --- [ ส่วนตกแต่งสีสันแบบฝังในตัว ] ---
+const inlineStyle = `
+  @import url('https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,900;1,900&display=swap');
+  
+  :root { --bb-purple: #f55fff; --bb-glow: #9333ea; }
+  body { margin: 0; background: black; font-family: 'Kanit', sans-serif; -webkit-font-smoothing: antialiased; }
 
-  return (
-    <div className="w-full max-w-sm space-y-6 animate-in fade-in duration-700">
-      <div className="bg-zinc-900/95 p-7 rounded-[2.5rem] border border-[#f55fff]/20 backdrop-blur-xl shadow-2xl">
-        <input 
-          type="tel" 
-          placeholder="กรอกเบอร์โทร..." 
-          className="w-full bg-black border-2 border-zinc-800 p-6 rounded-3xl text-center text-3xl text-white outline-none focus:border-[#f55fff] transition-all" 
-          onChange={(e) => setPhone(e.target.value)} 
-        />
-        <button 
-          onClick={() => setShipment(mockData[phone.replace(/-/g, '').trim()] || null)}
-          className="w-full bg-[#f55fff] text-black font-black py-6 rounded-3xl text-2xl mt-5 shadow-lg uppercase active:scale-95 transition-all"
-        >
-          ค้นหาสถานะ VIP
-        </button>
-      </div>
-      <button 
-        onClick={() => window.location.href = 'https://line.me/ti/p/@007tecds'}
-        className="w-full bg-[#06C755] text-white py-6 rounded-3xl font-black text-xl flex items-center justify-center gap-3 border-b-4 border-green-800 shadow-lg active:scale-95"
-      >
-        ติดต่อแอดมิน (LINE)
-      </button>
-      
-      {shipment && (
-        <div className="animate-in zoom-in duration-300 bg-white text-black p-8 rounded-[3.5rem] text-center shadow-2xl border-t-8 border-[#f55fff] flex flex-col items-center mt-6">
-          <div className="bg-black text-[#f55fff] px-4 py-1 rounded text-[10px] font-mono mb-4 animate-pulse uppercase italic">>> MISSION FOUND</div>
-          <p className="text-3xl font-mono font-black mb-6">{shipment.tracking}</p>
-          <button 
-            onClick={() => window.location.href=`https://www.flashexpress.co.th/tracking/?trackNo=${shipment.tracking}`}
-            className="w-full bg-black text-white py-5 rounded-2xl font-black uppercase"
-          >
-            FOLLOW ORDER 🚚
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
+  .bb-container { min-h: 100vh; color: white; display: flex; flex-direction: column; items-center; padding: 1.5rem; relative: true; overflow: hidden; border: 4px solid rgba(147,51,234,0.5); rounded: 3.5rem; shadow: 0 0 60px rgba(147,51,234,0.3); }
+  .bb-glow-bg { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 600px; height: 600px; background: var(--bb-purple); rounded: 100%; opacity: 0.1; blur: 150px; pointer-events: none; }
+  
+  /* หัวข้อร้าน (ทางเข้าลับ) */
+  .bb-header { margin-top: 5rem; margin-bottom: 3rem; text-align: center; relative: true; z-index: 10; select: none; cursor: pointer; }
+  .bb-title { font-size: 4.5rem; font-weight: 900; font-style: italic; tracking: tightest; color: var(--bb-purple); line-height: 1; text-transform: uppercase; animation: bbPulseGlow 3s infinite; }
+  .bb-subtitle { font-size: 12px; color: #a1a1aa; text-transform: uppercase; tracking: 0.6em; margin-top: 1rem; font-weight: bold; font-style: italic; }
 
-// --- [ หลังบ้านสำหรับคุณ Drakside ] ---
-const AdminView = ({ onUpload, onExit }) => (
-  <div className="w-full max-w-sm animate-in slide-in-from-bottom duration-500">
-    <div 
-      className="p-12 border-4 border-dashed border-[#f55fff] rounded-[3rem] text-center bg-zinc-900 shadow-2xl"
-      onDrop={(e) => { e.preventDefault(); onUpload(e.dataTransfer.files[0]); }}
-      onDragOver={(e) => e.preventDefault()}
-    >
-      <div className="text-6xl mb-4 animate-bounce">🚀</div>
-      <p className="text-[#f55fff] font-bold uppercase tracking-widest mb-2 text-xl">BB Admin Access</p>
-      <p className="text-[11px] text-zinc-500 font-bold mb-8 italic text-center uppercase">ลากไฟล์ Flash ของ BB มาวางที่นี่</p>
-      <button onClick={onExit} className="text-xs text-zinc-600 underline uppercase hover:text-[#f55fff]">กลับหน้าหลัก</button>
-    </div>
-  </div>
-);
+  /* กล่องค้นหา */
+  .bb-search-box { bg: rgba(24,24,27,0.95); padding: 1.75rem; rounded: 2.5rem; border: 1px solid rgba(245,95,255,0.2); backdrop-blur: xl; shadow: 2xl; }
+  .bb-input { width: 100%; bg: black; border: 2px solid #27272a; padding: 1.5rem; rounded: 1.5rem; text-align: center; font-size: 1.875rem; color: white; outline: none; transition: all 0.2s; }
+  .bb-input:focus { border-color: var(--bb-purple); }
+  .bb-btn-search { width: 100%; bg: var(--bb-purple); color: black; font-weight: 900; padding: 1.5rem; rounded: 1.5rem; font-size: 1.5rem; margin-top: 1.25rem; shadow: lg; text-transform: uppercase; border: none; cursor: pointer; transition: transform 0.1s; }
+  .bb-btn-search:active { transform: scale(0.95); }
+
+  /* ปุ่ม LINE */
+  .bb-btn-line { width: 100%; bg: #06C755; color: white; padding: 1.5rem; rounded: 1.5rem; font-weight: 900; font-size: 1.25rem; display: flex; items-center; justify-center; gap: 0.75rem; border: none; border-bottom: 4px solid #166534; shadow: lg; cursor: pointer; margin-top: 1.5rem; text-decoration: none; transition: transform 0.1s; }
+  .bb-btn-line:active { transform: scale(0.95); }
+
+  /* กล่องแอดมิน */
+  .bb-admin-box { width: 100%; p: 3rem; border: 4px dashed var(--bb-purple); rounded: 3rem; text-align: center; bg: #18181b; shadow: 2xl; animation: bbSlideIn 0.5s; }
+  
+  /* Animation */
+  @keyframes bbPulseGlow { 0%, 100% { text-shadow: 0 0 15px rgba(245,95,255,0.5); } 50% { text-shadow: 0 0 30px rgba(245,95,255,0.7); } }
+  @keyframes bbSlideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+`;
 
 export default function BBStore() {
+  const [phone, setPhone] = useState('');
+  const [shipment, setShipment] = useState(null);
   const [isAdminMode, setIsAdminMode] = useState(false);
   const [mockData, setMockData] = useState({});
 
@@ -73,7 +49,7 @@ export default function BBStore() {
 
   const handleAdminAuth = () => {
     if (!isAdminMode) {
-      const pass = prompt("BB Secure Key:");
+      const pass = prompt("BB Secure Key (Drakside Only):");
       if (pass === "168") setIsAdminMode(true);
     } else {
       setIsAdminMode(false);
@@ -108,36 +84,48 @@ export default function BBStore() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white font-sans flex flex-col items-center p-6 relative overflow-hidden border-4 border-[#9333ea]/50 rounded-[3.5rem] shadow-[0_0_60px_rgba(147,51,234,0.3)]">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-[#f55fff] rounded-full opacity-10 blur-[150px] pointer-events-none"></div>
-      
-      {/* 🔐 ทางเข้าลับ (Double Click ที่ชื่อร้าน) */}
-      <div className="mt-20 mb-12 text-center relative z-10 select-none cursor-pointer" onDoubleClick={handleAdminAuth}>
-        <h1 className="text-7xl font-black italic tracking-tighter text-[#f55fff] animate-pulse-glow leading-none uppercase">
-          {isAdminMode ? "ADMIN PANEL" : "BB STORE"}
-        </h1>
-        <p className="text-[12px] text-zinc-400 uppercase tracking-[0.6em] mt-4 font-bold italic">
-          {isAdminMode ? "BB BACKEND CONTROL" : "PREMIUM VIP SERVICE"}
-        </p>
-      </div>
+    <>
+      <style>{inlineStyle}</style>
+      <div className="bb-container Kanit">
+        <div className="bb-glow-bg"></div>
+        
+        <div className="bb-header" onDoubleClick={handleAdminAuth}>
+          <h1 className="bb-title">
+            {isAdminMode ? "ADMIN PANEL" : "BB STORE"}
+          </h1>
+          <p className="bb-subtitle">
+            {isAdminMode ? "BB BACKEND CONTROL" : "PREMIUM VIP SERVICE"}
+          </p>
+        </div>
 
-      <div className="flex-grow flex items-center justify-center w-full relative z-10">
-        {isAdminMode ? (
-          <AdminView onUpload={handleFileUpload} onExit={() => setIsAdminMode(false)} />
-        ) : (
-          <CustomerView mockData={mockData} />
-        )}
-      </div>
+        <div style={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative', zIndex: 10 }}>
+          {isAdminMode ? (
+            <div className="bb-admin-box">
+              <div style={{ fontSize: '3.75rem', marginBottom: '1rem', animation: 'bounce 1s infinite' }}>🚀</div>
+              <p style={{ color: 'var(--bb-purple)', fontWeight: 'bold', textTransform: 'uppercase', tracking: 'widest', marginBottom: '0.5rem' }}>Master Access</p>
+              <p style={{ fontSize: '0.75rem', color: '#71717a', marginBottom: '2rem', fontStyle: 'italic' }}>ลากไฟล์ Flash มาวางตรงนี้</p>
+              <button onClick={() => setIsAdminMode(false)} style={{ fontSize: '0.75rem', color: '#52525b', textDecoration: 'underline', textTransform: 'uppercase', background: 'none', border: 'none', cursor: 'pointer' }}>Back to Customer View</button>
+            </div>
+          ) : (
+            <div style={{ width: '100%', maxWidth: '24rem', spaceY: '1.5rem' }}>
+              <div className="bb-search-box">
+                <input type="tel" placeholder="กรอกเบอร์โทร..." className="bb-input" onChange={(e) => setPhone(e.target.value)} />
+                <button onClick={() => setShipment(mockData[phone.replace(/-/g, '').trim()] || null)} className="bb-btn-search">ค้นหาสถานะ VIP</button>
+              </div>
+              <a href="https://line.me/ti/p/@007tecds" className="bb-btn-line">ติดต่อแอดมิน (LINE)</a>
+              {shipment && (
+                <div style={{ background: 'white', color: 'black', padding: '2rem', rounded: '3.5rem', textAlign: 'center', shadow: '2xl', borderTop: '8px solid var(--bb-purple)', display: 'flex', flexDirection: 'column', itemsCenter: 'center', marginTop: '1.5rem', animation: 'bbSlideIn 0.3s' }}>
+                  <div style={{ background: 'black', color: 'var(--bb-purple)', padding: '0.25rem 1rem', rounded: '0.25rem', fontSize: '10px', fontFamily: 'monospace', marginBottom: '1rem', textTransform: 'uppercase', fontStyle: 'italic' }}>>> Mission Found</div>
+                  <p style={{ fontSize: '1.875rem', fontFamily: 'monospace', fontWeight: '900', marginBottom: '1.5rem' }}>{shipment.tracking}</p>
+                  <a href={`https://www.flashexpress.co.th/tracking/?trackNo=${shipment.tracking}`} style={{ width: '100%', bg: 'black', color: 'white', padding: '1.25rem', rounded: '1rem', fontWeight: '900', textTransform: 'uppercase', textDecoration: 'none' }}>FOLLOW ORDER 🚚</a>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
-      <p className="py-10 text-[9px] text-zinc-800 font-bold tracking-[0.5em] uppercase italic relative z-10">BB STORE COSMIC TECHNOLOGY</p>
-      
-      <style>{`
-        @keyframes pulse-glow {
-          0%, 100% { text-shadow: 0 0 15px rgba(245,95,255,0.5); }
-          50% { text-shadow: 0 0 30px rgba(245,95,255,0.7); }
-        }
-        .animate-pulse-glow { animation: pulse-glow 3s infinite; }
-      `}</style>
-    </div>
+        <p style={{ padding: '2.5rem 0', fontSize: '9px', color: '#27272a', fontWeight: 'bold', tracking: '0.5em', textTransform: 'uppercase', fontStyle: 'italic', position: 'relative', zIndex: 10, textAlign: 'center' }}>BB STORE COSMIC TECHNOLOGY</p>
+      </div>
+    </style>
   );
 }
